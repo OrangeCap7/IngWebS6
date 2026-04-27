@@ -1,5 +1,6 @@
 package tpspring.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -8,12 +9,16 @@ import tpspring.controller.dto.NamedDTO;
 import tpspring.model.Todo;
 import tpspring.service.TodoServiceV2;
 
+import java.util.Map;
+import java.util.Optional;
+
 
 @RestController
 @RequestMapping("api/v2/public/todo")
 @CrossOrigin
 public class TodoControllerV2 {
 
+    @Autowired
     private final TodoServiceV2 todos;
 
     public TodoControllerV2(final TodoServiceV2 todos){
@@ -47,9 +52,9 @@ public class TodoControllerV2 {
         }
     }
 
-    @PatchMapping(path = "todo", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public Todo patchTodo(@RequestBody Todo t) {
-        return todos.modifyTodo(t);
+    @PatchMapping(path = "todo/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Optional<Todo> patchTodo(@RequestBody Map<String,Object> partialTodo, @PathVariable Long id) {
+        return todos.modifyTodo(partialTodo,id);
     }
 
 

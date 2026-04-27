@@ -1,15 +1,14 @@
 package tpspring.service;
 
-import lombok.Getter;
-import lombok.Setter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.ObjectMapper;
 import tpspring.model.Todo;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 
 @Service
@@ -46,15 +45,20 @@ public class TodoServiceV2 {
         }
     }
 
-    public Todo modifyTodo(final Todo partialTodo) {
-        Todo existing = repository.findById(partialTodo.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    @Autowired private ObjectMapper objectMapper;
 
-        if (partialTodo.getTitle() != null) existing.setTitle(partialTodo.getTitle());
-        if (partialTodo.getOwner() != null) existing.setOwner(partialTodo.getOwner());
-        if (partialTodo.getDescription() != null) existing.setDescription(partialTodo.getDescription());
-
-        return repository.save(existing);
+    public Optional<Todo> modifyTodo(Map<String,Object> partialTodo, Long id) {
+        Optional<Todo> todoOpt = repository.findById(id);
+        if (todoOpt.isEmpty()){ // Correction ici : s'arrêter si VIDE
+            return Optional.empty();
+        }
+        Todo existing = todoOpt.get();
+        try {
+            objectMapper.updateValue(existing, partialTodo);
+            return Optional.of(repository.save(existing));
+        } catch(Exception ex) {
+            return Optional.empty();
+        }
     }
 
     public Todo findTodo(final long id) {

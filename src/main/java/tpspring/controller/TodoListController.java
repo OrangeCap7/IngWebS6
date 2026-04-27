@@ -3,7 +3,7 @@ package tpspring.controller;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import tpspring.controller.dto.NamedDTO;
-import tpspring.controller.dto.TodoDTO;
+import tpspring.controller.dto.TodoAndTodolistIdDTO;
 import tpspring.model.Todo;
 import tpspring.model.TodoList;
 import tpspring.service.TodoListService;
@@ -27,7 +27,7 @@ public class TodoListController {
     }
 
     @PostMapping(path = "todoadd", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public Todo postTodo(@RequestBody TodoDTO ObjetQuiAlesDeux) {
+    public Todo postTodo(@RequestBody TodoAndTodolistIdDTO ObjetQuiAlesDeux) {
         return todos.addTodoInTodoList(ObjetQuiAlesDeux.todoListId(), ObjetQuiAlesDeux.todoId());
     }
 
