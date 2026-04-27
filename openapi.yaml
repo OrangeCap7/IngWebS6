@@ -1,0 +1,208 @@
+openapi: 3.1.0
+info:
+  title: TP Web INSA Rennes
+  description: |-
+    Intro au dev d'un back-end REST en Java avec Spring et OpenAPI
+  version: 2024.0.0
+servers:
+  - url: "http://localhost:8080/api"
+
+tags:
+  - name: hello
+    description: Démo
+  - name: todoid
+    description: Gestion des Todos
+  - name: todolistid
+    description: Gestion des listes de Todos
+
+paths:
+  /v2/public/hello/helloworld:
+    get:
+      tags:
+        - hello
+      responses:
+        '200':
+          description: c'est bon
+
+  /v2/public/todo/todo/{id}:
+    get:
+      tags:
+        - todoid
+      summary: Returns an existing Todo
+      description: Returns an existing Todo given an ID
+      operationId: getTodo
+      parameters:
+        - name: id
+          in: path
+          description: The Todo to get
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          description: Invalid ID supplied
+
+    delete:
+      tags:
+        - todoid
+      summary: Deletes an existing todo
+      description: Deletes an existing todo given an ID
+      operationId: deleteTodo
+      parameters:
+        - name: id
+          in: path
+          description: The Todo ID to delete
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful operation
+        '400':
+          description: Invalid ID supplied
+        '405':
+          description: Cannot delete the Todo (Todo with it exists)
+
+  /v2/public/todo/todo:
+    post:
+      tags:
+        - todoid
+      summary: Adds a new things to do
+      description: Adds a new to do
+      operationId: addTodo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Todo'
+        required: true
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '405':
+          description: Invalid input
+    put:
+      tags:
+        - todoid
+      summary: Modifies an existing to do
+      description: Modifies an existing to do
+      operationId: changeTodo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Todo'
+        required: true
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          description: Objet existe pas
+        '405':
+          description: Invalid input
+    patch:
+      tags:
+        - todoid
+      summary: Change a to do
+      description: Change a to do
+      operationId: changewithPatchToDo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Todo'
+        required: true
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          description: Objet existe pas
+        '405':
+          description: Invalid input
+
+  /v2/public/todolist/todo:
+    post:
+      tags:
+        - todolistid
+      summary: Adds a new to do list for to do
+      description: Adds a new to do list
+      operationId: addTodoList
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NamedDTO' # <-- Nom corrigé
+        required: true
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoList'
+        '405':
+          description: Invalid input
+
+components:
+  schemas:
+    Todo:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          examples: [10, 1]
+        title:
+          type: string
+          examples: ["mon todo"]
+        description:
+          type: string
+          examples: ["je dois terminer mon TP de Web pour le prochain TP"]
+        owner:
+          type: string
+          examples: ["cel"]
+
+    TodoList:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          examples: [10, 1]
+        name:
+          type: string
+          examples: ["MA TODOLIST"]
+        todos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Todo' # <-- FIX CRITIQUE ICI
+        owner:
+          type: string
+          examples: ["cel"]
+
+    NamedDTO: # <-- Nom corrigé
+      type: object
+      properties:
+        name:
+          type: string
+          examples: [ "MA TODOLIST" ]
